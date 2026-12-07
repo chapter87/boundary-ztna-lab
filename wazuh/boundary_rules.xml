@@ -1,0 +1,29 @@
+<!--
+  Boundary (ZTNA) detection rules for Wazuh.
+
+  Deploy on the Wazuh manager as etc/rules/zz_boundary_rules.xml. The "zz" prefix matters:
+  etc/rules/*.xml load alphabetically, and the base rule referenced by if_sid below must
+  already be loaded when these parse, so this file must sort AFTER the file that defines it.
+
+  Events arrive as syslog/UDP in a key=value format (src=boundary event=.. path=.. remote=..),
+  shipped by boundary_forward.py and parsed by a small custom decoder (program tag "nhilab").
+
+  if_sid 100650 is this lab's base decoder rule (level 0) that matches every nhilab line;
+  swap it for your own base rule id if your decoder differs. The child rules only add the
+  Boundary-specific match and severity.
+
+  Chain: 100650 (decoder base) -> 100730 (any boundary event) -> 100731 (brokered session).
+-->
+<group name="boundary,ztna,iam_lab,">
+  <rule id="100730" level="3">
+    <if_sid>100650</if_sid>
+    <field name="nhi_src">^boundary$</field>
+    <description>Boundary ZTNA: $(nhi_event)</description>
+  </rule>
+  <rule id="100731" level="6">
+    <if_sid>100730</if_sid>
+    <field name="nhi_event">session</field>
+    <description>Boundary ZTNA brokered target session</description>
+    <group>boundary_session,</group>
+  </rule>
+</group>

@@ -1,0 +1,9 @@
+# Secrets and runtime state — never commit these
+.env
+.admin.env
+.ids
+.init.json
+.init.err
+events/
+*.log
+*.ndjson
